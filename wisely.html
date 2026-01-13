@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internet Wisdom</title>
+    <style>
+      /* 1. Reset and Layout */
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #111;
+        color: #eee;
+        font-family: "Courier New", Courier, monospace;
+        overflow: hidden; /* Important so the zoom doesn't create scrollbars */
+      }
+
+      .terminal-window {
+        text-align: center;
+        padding: 20px;
+        /* Ensures the text stays on one line during the transition */
+        white-space: nowrap;
+      }
+
+      /* 2. Text Elements */
+      #typing-text {
+        font-size: 2rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        /* Flex keeps the spans next to each other */
+        display: inline-flex;
+        align-items: center;
+      }
+
+      /* The part: "Use the internet" */
+      .prefix {
+        transition: all 0.8s ease-in-out;
+        opacity: 1;
+        overflow: hidden;
+        max-width: 1000px; /* Arbitrary large number */
+      }
+
+      /* The state when we hide the prefix */
+      .prefix.hidden {
+        opacity: 0;
+        max-width: 0px; /* Collapses the width so 'wisely' slides to center */
+        margin-right: 0;
+      }
+
+      /* The part: "wisely" */
+      .target-word {
+        display: inline-block;
+        transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1), color 0.3s;
+        transform-origin: center center;
+      }
+
+      /* The Red/Glitch State */
+      .highlight {
+        animation: colorPulse 0.3s infinite;
+      }
+
+      /* The Zoom State */
+      .zoomed-out {
+        /* Scale 30x makes it fill the screen */
+        transform: scale(5);
+        /* Remove the glitch shake during zoom so it's smooth */
+        animation: none;
+        color: #ff0000;
+        text-shadow: 0 0 20px #ff0000; /* red glow */
+      }
+
+      /* 3. Cursor */
+      .cursor {
+        display: inline-block;
+        width: 12px;
+        height: 2rem;
+        background-color: #0f0;
+        margin-left: 5px;
+        animation: blink 1s step-end infinite;
+      }
+
+      /* Hide cursor when zooming */
+      .cursor.hidden {
+        display: none;
+      }
+
+      /* 4. Animations */
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes colorPulse {
+        0%,
+        100% {
+          color: #fff;
+          text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+        50% {
+          color: #ff0000;
+          text-shadow: 0 0 20px #ff0000;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="terminal-window">
+      <span id="typing-text"></span><span class="cursor"></span>
+    </div>
+
+    <script>
+      // Configuration
+      const textElement = document.getElementById("typing-text");
+      const cursor = document.querySelector(".cursor");
+
+      // We define the phrase in two parts to make manipulation easier
+      const part1 = "Use the internet ";
+      const part2 = "wisely";
+      const fullPhrase = part1 + part2 + "."; // The dot goes with widely usually
+
+      const speed = 80;
+      let index = 0;
+
+      // 1. TYPING FUNCTION
+      function typeWriter() {
+        if (index < fullPhrase.length) {
+          textElement.textContent += fullPhrase.charAt(index);
+          index++;
+          const randomSpeed = speed + Math.random() * 50;
+          setTimeout(typeWriter, randomSpeed);
+        } else {
+          // Animation Finished: Wait a moment, then prepare to zoom
+          setTimeout(prepareStructure, 1000);
+        }
+      }
+
+      // 2. RESTRUCTURE DOM FOR ANIMATION
+      function prepareStructure() {
+        // We replace the plain text string with spans so we can animate specific parts
+        // Note: We remove the "." to make the word cleaner when zoomed
+        textElement.innerHTML = `
+                <span class="prefix">Use the internet&nbsp;</span>
+                <span class="target-word" id="wisely">wisely</span>
+                <span class="prefix">.</span>
+            `;
+
+        // Trigger the Red/Glitch effect immediately
+        const wisely = document.getElementById("wisely");
+        wisely.classList.add("highlight");
+
+        // Wait 1 second (let user see the red glitch), then zoom
+        setTimeout(executeZoom, 1500);
+      }
+
+      // 3. ZOOM SEQUENCE
+      function executeZoom() {
+        const prefixes = document.querySelectorAll(".prefix");
+        const wisely = document.getElementById("wisely");
+
+        // A. Hide the cursor
+        cursor.classList.add("hidden");
+
+        // B. Collapse the "Use the internet" text
+        // This will cause "wisely" to slide into the center of the screen
+        prefixes.forEach((el) => el.classList.add("hidden"));
+
+        // C. Wait for the slide to center (0.8s), then Zoom
+        setTimeout(() => {
+          wisely.classList.add("zoomed-out");
+        }, 800);
+      }
+
+      // Start
+      setTimeout(typeWriter, 1000);
+    </script>
+  </body>
+</html>
